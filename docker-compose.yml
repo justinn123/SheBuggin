@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17
+    container_name: shebuggin-db
+    environment:
+      POSTGRES_USER: shebuggin
+      POSTGRES_PASSWORD: shebuggin
+      POSTGRES_DB: shebuggin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
