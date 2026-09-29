@@ -1,0 +1,10 @@
+export interface Incident {
+  id: number;
+  title: string;
+  error_message: string;
+  description: string;
+  root_cause: string;
+  solution: string;
+  environment: string;
+  service: string;
+}
