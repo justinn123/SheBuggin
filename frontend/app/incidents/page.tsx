@@ -1,22 +1,17 @@
 import { getIncidents } from "@/lib/api";
 import IncidentForm from "@/components/incidents/IncidentForm";
+import IncidentList from "@/components/incidents/IncidentList";
 
 export default async function IncidentsPage() {
   const incidents = await getIncidents();
 
   return (
-    <main>
+    <main className="mx-auto max-w-6xl p-6">
       <h1>Incidents</h1>
 
       <IncidentForm />
 
-      {incidents.map((incident) => (
-        <div key={incident.id}>
-          <h2>{incident.title}</h2>
-          <p>{incident.error_message}</p>
-          <p>{incident.description}</p>
-        </div>
-      ))}
+      <IncidentList incidents={incidents}/>
     </main>
   )
 }
