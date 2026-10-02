@@ -6,7 +6,7 @@ type IncidentCardProps = {
 
 export default function IncidentCard({ incident }: IncidentCardProps) {
   return (
-    <div className="rounded-xl border border-gray-700 bg-gray-800 p-6 shadow-lg">
+    <div className="rounded-xl border border-gray-700 bg-gray-800 p-6 shadow-lg transition hover:border-gray-600 hover:shadow-xl hover:-translate-y-1">
       {/* Header */}
       <div className="mb-5">
         <h2 className="text-2xl font-bold text-white">

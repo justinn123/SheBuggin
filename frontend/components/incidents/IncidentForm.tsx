@@ -129,43 +129,55 @@ export default function IncidentForm() {
             className={inputClassName}
           />
         </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="environment" className={labelClassName}>
+              Environment
+            </label>
 
-        <div>
-          <label htmlFor="environment" className={labelClassName}>
-            Environment
-          </label>
+            <input
+              id="environment"
+              type="text"
+              name="environment"
+              placeholder="e.g. Production"
+              value={formData.environment}
+              onChange={handleChange}
+              className={inputClassName}
+            />
+          </div>
 
-          <input
-            id="environment"
-            type="text"
-            name="environment"
-            placeholder="e.g. Production"
-            value={formData.environment}
-            onChange={handleChange}
-            className={inputClassName}
-          />
-        </div>
+          <div>
+            <label htmlFor="service" className={labelClassName}>
+              Service
+            </label>
 
-        <div>
-          <label htmlFor="service" className={labelClassName}>
-            Service
-          </label>
-
-          <input
-            id="service"
-            type="text"
-            name="service"
-            placeholder="e.g. PostgreSQL"
-            value={formData.service}
-            onChange={handleChange}
-            className={inputClassName}
-          />
+            <input
+              id="service"
+              type="text"
+              name="service"
+              placeholder="e.g. PostgreSQL"
+              value={formData.service}
+              onChange={handleChange}
+              className={inputClassName}
+            />
+          </div>
         </div>
       </div>
 
       <button
         type="submit"
-        className="mt-6 rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-500"
+        className="
+        mt-6 rounded-lg 
+        bg-blue-600 px-5 py-3 
+        font-semibold text-white 
+        transition
+        hover:bg-blue-500
+        focus:outline-none
+        focus:ring-2
+        focus:ring-blue-500
+        focus:ring-offset-2
+        focus:ring-offset-gray-800
+        "
       >
         Create Incident
       </button>
