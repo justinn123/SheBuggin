@@ -1,13 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from 'next/link';
 
 export default function Navbar() {
+  const navRef = useRef<HTMLElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    function handleClickOutside(event: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isMenuOpen]);
+
   return (
-    <header className="bg-black text-white">
+    <header ref={navRef} className="bg-black text-white">
       <div className="relative flex max-w-6xl mx-auto justify-between items-center gap-4 p-4">
         {/* Logo */}
         <Link href="/"><h1 className="text-3xl font-bold hover:text-gray-400">SheBuggin</h1></Link>
