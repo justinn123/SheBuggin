@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 class IncidentCreate(BaseModel):
@@ -18,3 +20,4 @@ class IncidentResponse(BaseModel):
   solution: str
   environment: str
   service: str
+  created_at: datetime

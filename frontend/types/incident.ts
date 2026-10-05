@@ -7,6 +7,7 @@ export interface Incident {
   solution: string;
   environment: string;
   service: string;
+  created_at: string;
 }
 
 export interface IncidentCreate {

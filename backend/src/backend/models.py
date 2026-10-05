@@ -1,4 +1,5 @@
-from sqlalchemy import String, Text
+from datetime import datetime
+from sqlalchemy import String, Text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 class Base(DeclarativeBase):
@@ -15,3 +16,4 @@ class Incident(Base):
     solution: Mapped[str] = mapped_column(Text)
     environment: Mapped[str] = mapped_column(String(50))
     service: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
