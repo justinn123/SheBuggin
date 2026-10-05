@@ -1,15 +1,15 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class IncidentCreate(BaseModel):
-  title: str
+  title: str = Field(min_length=1, max_length=200)
   error_message: str
   description: str
   root_cause: str
   solution: str
-  environment: str
-  service: str
+  environment: str = Field(min_length=1, max_length=50)
+  service: str = Field(min_length=1, max_length=100)
     
 class IncidentResponse(BaseModel):
   id: int

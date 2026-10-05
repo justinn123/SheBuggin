@@ -8,8 +8,14 @@ from backend.schemas import IncidentResponse, IncidentCreate
 router = APIRouter()
 
 @router.get("/incidents", response_model=list[IncidentResponse])
-def get_incidents(db: Session = Depends(get_db)):
-  incidents = db.query(Incident).all()
+def get_incidents(environment: str = None, limit: int = 10, offset: int = 0, db: Session = Depends(get_db)):
+  if (limit <= 0 or offset < 0):
+    raise HTTPException(status_code=400, detail="Bad Request. Parameters were invalid")
+  
+  if (environment):
+    return db.query(Incident).filter(Incident.environment == environment).order_by(Incident.created_at.desc()).limit(limit).offset(offset)
+  
+  incidents = db.query(Incident).order_by(Incident.created_at.desc()).limit(limit).offset(offset)  
   return incidents
 
 @router.get("/incidents/{incident_id}", response_model=IncidentResponse)
