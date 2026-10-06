@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -8,14 +9,29 @@ from backend.schemas import IncidentResponse, IncidentCreate
 router = APIRouter()
 
 @router.get("/incidents", response_model=list[IncidentResponse])
-def get_incidents(environment: str = None, limit: int = 10, offset: int = 0, db: Session = Depends(get_db)):
-  if (limit <= 0 or offset < 0):
-    raise HTTPException(status_code=400, detail="Bad Request. Parameters were invalid")
+def get_incidents(environment: str = None, service: str = None, search: str = None, limit: int = 10, offset: int = 0, db: Session = Depends(get_db)):
+  query = db.query(Incident)
+  
+  if (search):
+    search_pattern = f"%{search}%"
+    
+    query = query.filter(or_(Incident.title.ilike(search_pattern),
+                             Incident.error_message.ilike(search_pattern),
+                             Incident.description.ilike(search_pattern),
+                             Incident.root_cause.ilike(search_pattern),
+                             Incident.solution.ilike(search_pattern)
+                             ))
   
   if (environment):
-    return db.query(Incident).filter(Incident.environment == environment).order_by(Incident.created_at.desc()).limit(limit).offset(offset)
+    query = query.filter(Incident.environment == environment)
   
-  incidents = db.query(Incident).order_by(Incident.created_at.desc()).limit(limit).offset(offset)  
+  if (service):
+    query = query.filter(Incident.service == service)
+    
+  if (limit <= 0 or offset < 0):
+    raise HTTPException(status_code=400, detail="Bad Request")
+  
+  incidents = query.order_by(Incident.created_at.desc()).limit(limit).offset(offset)  
   return incidents
 
 @router.get("/incidents/{incident_id}", response_model=IncidentResponse)
