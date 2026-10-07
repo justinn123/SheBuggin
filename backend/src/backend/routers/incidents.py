@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import or_
+from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -9,13 +9,18 @@ from backend.schemas import IncidentResponse, IncidentCreate
 router = APIRouter()
 
 @router.get("/incidents", response_model=list[IncidentResponse])
-def get_incidents(environment: str = None, service: str = None, search: str = None, limit: int = 10, offset: int = 0, db: Session = Depends(get_db)):
-  query = db.query(Incident)
+def get_incidents(environment: str | None = None, 
+                  service: str | None = None, 
+                  search: str | None = None, 
+                  limit: int = 10, 
+                  offset: int = 0, 
+                  db: Session = Depends(get_db)):
+  query = select(Incident)
   
   if (search):
     search_pattern = f"%{search}%"
     
-    query = query.filter(or_(Incident.title.ilike(search_pattern),
+    query = query.where(or_(Incident.title.ilike(search_pattern),
                              Incident.error_message.ilike(search_pattern),
                              Incident.description.ilike(search_pattern),
                              Incident.root_cause.ilike(search_pattern),
@@ -23,20 +28,22 @@ def get_incidents(environment: str = None, service: str = None, search: str = No
                              ))
   
   if (environment):
-    query = query.filter(Incident.environment == environment)
+    query = query.where(Incident.environment == environment)
   
   if (service):
-    query = query.filter(Incident.service == service)
+    query = query.where(Incident.service == service)
     
   if (limit <= 0 or offset < 0):
     raise HTTPException(status_code=400, detail="Bad Request")
   
-  incidents = query.order_by(Incident.created_at.desc()).limit(limit).offset(offset)  
+  query = (query.order_by(Incident.created_at.desc()).limit(limit).offset(offset))
+  
+  incidents = db.scalars(query).all()
   return incidents
 
 @router.get("/incidents/{incident_id}", response_model=IncidentResponse)
 async def get_incident(incident_id: int, db: Session = Depends(get_db)):
-    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    incident = db.scalars(select(Incident).where(Incident.id == incident_id)).one_or_none()
     
     if incident is None:
       raise HTTPException(status_code=404, detail="Incident not found")
