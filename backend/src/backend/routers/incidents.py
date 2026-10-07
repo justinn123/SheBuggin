@@ -3,7 +3,7 @@ from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
-from backend.models import Incident
+from backend.models import Incident, IncidentHistory
 from backend.schemas import IncidentResponse, IncidentCreate
 
 router = APIRouter()
@@ -73,10 +73,26 @@ async def create_incident(
   
 @router.put("/incidents/{incident_id}", response_model=IncidentResponse)
 async def edit_incident(incident_id: int, incident: IncidentCreate, db: Session = Depends(get_db)):
-  db_incident = db.query(Incident).filter(Incident.id == incident_id).first()
+  db_incident = db.scalars(
+    select(Incident).where(Incident.id == incident_id)
+  ).one_or_none()
   
   if db_incident is None:
     raise HTTPException(status_code=404, detail="Incident not found")
+  
+  history = IncidentHistory(
+    incident_id=db_incident.id,
+    title=db_incident.title,
+    error_message=db_incident.error_message,
+    description=db_incident.description,
+    root_cause=db_incident.root_cause,
+    solution=db_incident.solution,
+    environment=db_incident.environment,
+    service=db_incident.service,
+    version=db_incident.version,
+  )
+  
+  db.add(history)
   
   db_incident.title = incident.title
   db_incident.error_message = incident.error_message
@@ -85,6 +101,7 @@ async def edit_incident(incident_id: int, incident: IncidentCreate, db: Session 
   db_incident.solution = incident.solution
   db_incident.environment = incident.environment
   db_incident.service = incident.service
+  db_incident.version += 1
   
   db.commit()
   db.refresh(db_incident)
