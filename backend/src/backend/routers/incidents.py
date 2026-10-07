@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
@@ -15,7 +17,7 @@ def get_incidents(environment: str | None = None,
                   limit: int = 10, 
                   offset: int = 0, 
                   db: Session = Depends(get_db)):
-  query = select(Incident)
+  query = select(Incident).where(Incident.deleted_at.is_(None))
   
   if (search):
     search_pattern = f"%{search}%"
@@ -43,7 +45,7 @@ def get_incidents(environment: str | None = None,
 
 @router.get("/incidents/{incident_id}", response_model=IncidentResponse)
 async def get_incident(incident_id: int, db: Session = Depends(get_db)):
-    incident = db.scalars(select(Incident).where(Incident.id == incident_id)).one_or_none()
+    incident = db.scalars(select(Incident).where(Incident.deleted_at.is_(None), Incident.id == incident_id)).one_or_none()
     
     if incident is None:
       raise HTTPException(status_code=404, detail="Incident not found")
@@ -74,7 +76,7 @@ async def create_incident(
 @router.put("/incidents/{incident_id}", response_model=IncidentResponse)
 async def edit_incident(incident_id: int, incident: IncidentCreate, db: Session = Depends(get_db)):
   db_incident = db.scalars(
-    select(Incident).where(Incident.id == incident_id)
+    select(Incident).where(Incident.deleted_at.is_(None), Incident.id == incident_id)
   ).one_or_none()
   
   if db_incident is None:
@@ -108,12 +110,12 @@ async def edit_incident(incident_id: int, incident: IncidentCreate, db: Session 
 
 @router.delete("/incidents/{incident_id}")
 async def delete_incident(incident_id: int, db: Session = Depends(get_db)):
-  db_incident = db.query(Incident).filter(Incident.id == incident_id).first()
+  db_incident = db.scalars(select(Incident).where(Incident.deleted_at.is_(None), Incident.id == incident_id)).one_or_none()
   
   if db_incident is None:
     raise HTTPException(status_code=404, detail="Incident not found")
   
-  db.delete(db_incident)
-  db.commit()
+  db_incident.deleted_at = datetime.now(timezone.utc)
   
+  db.commit()
   return {"message": "Incident deleted"}
