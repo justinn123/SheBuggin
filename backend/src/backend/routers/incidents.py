@@ -80,32 +80,30 @@ async def edit_incident(incident_id: int, incident: IncidentCreate, db: Session 
   if db_incident is None:
     raise HTTPException(status_code=404, detail="Incident not found")
   
-  history = IncidentHistory(
-    incident_id=db_incident.id,
-    title=db_incident.title,
-    error_message=db_incident.error_message,
-    description=db_incident.description,
-    root_cause=db_incident.root_cause,
-    solution=db_incident.solution,
-    environment=db_incident.environment,
-    service=db_incident.service,
-    version=db_incident.version,
+
+
+  with db.begin():
+    history = IncidentHistory(
+      incident_id=db_incident.id,
+      title=db_incident.title,
+      error_message=db_incident.error_message,
+      description=db_incident.description,
+      root_cause=db_incident.root_cause,
+      solution=db_incident.solution,
+      environment=db_incident.environment,
+      service=db_incident.service,
+      version=db_incident.version,
   )
-  
-  db.add(history)
-  
-  db_incident.title = incident.title
-  db_incident.error_message = incident.error_message
-  db_incident.description = incident.description
-  db_incident.root_cause = incident.root_cause
-  db_incident.solution = incident.solution
-  db_incident.environment = incident.environment
-  db_incident.service = incident.service
-  db_incident.version += 1
-  
-  db.commit()
-  db.refresh(db_incident)
-  
+    db.add(history)
+    
+    db_incident.title = incident.title
+    db_incident.error_message = incident.error_message
+    db_incident.description = incident.description
+    db_incident.root_cause = incident.root_cause
+    db_incident.solution = incident.solution
+    db_incident.environment = incident.environment
+    db_incident.service = incident.service
+    db_incident.version += 1
   return db_incident
 
 @router.delete("/incidents/{incident_id}")
