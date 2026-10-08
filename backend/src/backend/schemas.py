@@ -20,4 +20,16 @@ class IncidentResponse(BaseModel):
   solution: str
   environment: str
   service: str
+
+class IncidentHistory(BaseModel):
+  id: int
+  incident_id: str
+  title: str
+  error_message: str
+  description: str
+  root_cause: str
+  solution: str
+  environment: str
+  service: str
+  version: int
   created_at: datetime

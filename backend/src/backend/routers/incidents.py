@@ -52,6 +52,8 @@ async def get_incident(incident_id: int, db: Session = Depends(get_db)):
     
     return incident
   
+@router.get("/incidents/{incident_id}/history", response_model=IncidentResponse)
+  
 @router.post("/incidents", response_model=IncidentResponse)
 async def create_incident(
   incident: IncidentCreate, 
