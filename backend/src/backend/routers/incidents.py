@@ -2,16 +2,16 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from backend.database import get_db
 from backend.models import Incident, IncidentHistory
-from backend.schemas import IncidentResponse, IncidentCreate
+from backend.schemas import IncidentResponse, IncidentCreate, IncidentHistoryResponse
 
 router = APIRouter()
 
 @router.get("/incidents", response_model=list[IncidentResponse])
-def get_incidents(environment: str | None = None, 
+async def get_incidents(environment: str | None = None, 
                   service: str | None = None, 
                   search: str | None = None, 
                   limit: int = 10, 
@@ -52,11 +52,23 @@ async def get_incident(incident_id: int, db: Session = Depends(get_db)):
     
     return incident
   
-@router.get("/incidents/{incident_id}/history", response_model=IncidentResponse)
-def get_incident_history(
+@router.get("/incidents/{incident_id}/history", response_model=[IncidentHistoryResponse])
+async def get_incident_history(
   incident_id: int, db: Session = Depends(get_db)
 ):
-  incident_history = db.scalars()
+  incident_history = db.scalars(select(IncidentHistory).where(IncidentHistory.incident_id==incident_id).order_by(IncidentHistory.version.desc())).all()
+  return incident_history
+
+@router.get("/incidents/{incident_id}/history/{version}", response_model=IncidentHistoryResponse)
+async def get_incident_history_version(
+  incident_id: int, version: int, db: Session = Depends(get_db)
+):
+  incident_version = db.scalars(select(IncidentHistory).where(IncidentHistory.incident_id==incident_id, IncidentHistory.version==version)).one_or_none()
+  
+  if (incident_version is None):
+    raise HTTPException(status_code=404, detail="Incident version not found")
+  
+  return incident_version
   
 @router.post("/incidents", response_model=IncidentResponse)
 async def create_incident(

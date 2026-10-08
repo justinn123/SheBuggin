@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 DATABASE_URL = "postgresql+psycopg://shebuggin:shebuggin@localhost:5432/shebuggin"
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, echo=True)
 
 SessionLocal = sessionmaker(bind=engine)
 
