@@ -21,7 +21,7 @@ class IncidentResponse(BaseModel):
   environment: str
   service: str
 
-class IncidentHistory(BaseModel):
+class IncidentHistoryResponse(BaseModel):
   id: int
   incident_id: str
   title: str

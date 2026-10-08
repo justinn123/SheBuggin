@@ -53,6 +53,10 @@ async def get_incident(incident_id: int, db: Session = Depends(get_db)):
     return incident
   
 @router.get("/incidents/{incident_id}/history", response_model=IncidentResponse)
+def get_incident_history(
+  incident_id: int, db: Session = Depends(get_db)
+):
+  incident_history = db.scalars()
   
 @router.post("/incidents", response_model=IncidentResponse)
 async def create_incident(
@@ -83,8 +87,6 @@ async def edit_incident(incident_id: int, incident: IncidentCreate, db: Session 
   
   if db_incident is None:
     raise HTTPException(status_code=404, detail="Incident not found")
-  
-
 
   with db.begin():
     history = IncidentHistory(
