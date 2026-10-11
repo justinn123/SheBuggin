@@ -1,16 +1,31 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import { getIncidents } from '@/lib/api';
 import type { Incident } from "@/types/incident";
 import IncidentCard from './IncidentCard';
 
-type IncidentListProps = {
-  incidents: Incident[];
-};
+export default function IncidentList() {
+  const [search, setSearch] = useState<string>("");
+  const [displayedIncidents, setDisplayedIncidents] = useState<Incident[]>([]);
 
-export default function IncidentList({incidents}: IncidentListProps) {
+  useEffect(() => {
+    async function fetchIncidents() {
+      const incidents = await getIncidents(undefined, undefined, search);
+      setDisplayedIncidents(incidents);
+    }
+
+    fetchIncidents();
+  }, [search]);
+
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      {incidents.map((incident) => (
-        <IncidentCard key={incident.id} incident={incident}/>
-      ))}
-    </div>
+    <>
+      <input className="bg-white text-black" value={search} onChange={(event) => setSearch(event.target.value)}/>
+      <div className="grid gap-6 md:grid-cols-2 text-">
+        {displayedIncidents.map((incident) => (
+          <IncidentCard key={incident.id} incident={incident}/>
+        ))}
+      </div>
+    </>
   );
 }

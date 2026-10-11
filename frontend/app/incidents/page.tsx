@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 
-import { getIncidents } from "@/lib/api";
 import IncidentForm from "@/components/incidents/IncidentForm";
 import IncidentList from "@/components/incidents/IncidentList";
 import Navbar from "@/components/layout/Navbar";
@@ -10,9 +9,7 @@ export const metadata: Metadata = {
   description: "View and manage incidents in the system.",
 };
 
-export default async function IncidentsPage() {
-  const incidents = await getIncidents();
-
+export default function IncidentsPage() {
   return (
     <>
       <Navbar />
@@ -21,7 +18,7 @@ export default async function IncidentsPage() {
 
         <IncidentForm />
 
-        <IncidentList incidents={incidents}/>
+        <IncidentList/>
       </main>
     </>
   )

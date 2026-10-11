@@ -52,7 +52,7 @@ async def get_incident(incident_id: int, db: Session = Depends(get_db)):
     
     return incident
   
-@router.get("/incidents/{incident_id}/history", response_model=[IncidentHistoryResponse])
+@router.get("/incidents/{incident_id}/history", response_model=list[IncidentHistoryResponse])
 async def get_incident_history(
   incident_id: int, db: Session = Depends(get_db)
 ):
