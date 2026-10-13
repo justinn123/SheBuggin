@@ -11,9 +11,9 @@ from backend.schemas import IncidentResponse, IncidentCreate, IncidentHistoryRes
 router = APIRouter()
 
 @router.get("/incidents", response_model=list[IncidentResponse])
-async def get_incidents(environment: str | None = None, 
+async def get_incidents(search: str | None = None, 
+                  environment: str | None = None, 
                   service: str | None = None, 
-                  search: str | None = None, 
                   limit: int = 10, 
                   offset: int = 0, 
                   db: Session = Depends(get_db)):
