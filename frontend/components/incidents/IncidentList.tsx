@@ -11,7 +11,7 @@ export default function IncidentList() {
 
   useEffect(() => {
     async function fetchIncidents() {
-      const incidents = await getIncidents(undefined, undefined, search);
+      const incidents = await getIncidents(search);
       setDisplayedIncidents(incidents);
     }
 

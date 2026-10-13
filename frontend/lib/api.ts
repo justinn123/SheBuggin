@@ -1,8 +1,8 @@
 import type { Incident, IncidentCreate } from '@/types/incident';
 
-export async function getIncidents(environment: string = "", 
+export async function getIncidents(search: string = "", 
+  environment: string = "",
   service: string = "",
-  search: string = "",
   limit: number = 10, 
   offset: number = 0
 ): Promise <Incident[]> {
