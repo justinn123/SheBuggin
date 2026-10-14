@@ -8,11 +8,18 @@ import IncidentCard from './IncidentCard';
 export default function IncidentList() {
   const [search, setSearch] = useState<string>("");
   const [displayedIncidents, setDisplayedIncidents] = useState<Incident[]>([]);
+  const [error, setError] = useState<boolean>(false);
 
   useEffect(() => {
     async function fetchIncidents() {
-      const incidents = await getIncidents(search);
-      setDisplayedIncidents(incidents);
+      try {
+        const incidents = await getIncidents(search);
+        setDisplayedIncidents(incidents);
+        setError(false);
+      } catch {
+        setDisplayedIncidents([]);
+        setError(true); 
+      }
     }
 
     fetchIncidents();
@@ -22,9 +29,9 @@ export default function IncidentList() {
     <>
       <input className="bg-white text-black" value={search} onChange={(event) => setSearch(event.target.value)}/>
       <div className="grid gap-6 md:grid-cols-2 text-">
-        {displayedIncidents.map((incident) => (
+        {!error ? (displayedIncidents.map((incident) => (
           <IncidentCard key={incident.id} incident={incident}/>
-        ))}
+        ))) : <h1>There was an error</h1>}
       </div>
     </>
   );
