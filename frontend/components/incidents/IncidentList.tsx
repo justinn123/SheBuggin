@@ -31,7 +31,7 @@ export default function IncidentList() {
       <div className="grid gap-6 md:grid-cols-2 text-">
         {!error ? (displayedIncidents.map((incident) => (
           <IncidentCard key={incident.id} incident={incident}/>
-        ))) : <h1 className="text-red-600">There was an error</h1>}
+        ))) : <h1 className="text-xl text-red-600">There was a server error. Please try again later</h1>}
       </div>
     </>
   );
