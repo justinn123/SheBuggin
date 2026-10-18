@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Link from 'next/link';
 
 export default function Navbar() {
+  const pathName = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -32,7 +34,7 @@ export default function Navbar() {
         {/* Middle Nav links */}
         <nav className="hidden md:flex gap-6 text-md">
           <Link href="/" className="hover:text-gray-400">Home</Link>
-          <Link href="/incidents" className="hover:text-gray-400">Incidents</Link>
+          <Link href="/incidents" className={`link ${pathName === '/incidents' ? 'text-blue-600' : 'hover:text-gray-400'}`}>Incidents</Link>
           <Link href="/" className="hover:text-gray-400">Contact</Link>
         </nav>
 
