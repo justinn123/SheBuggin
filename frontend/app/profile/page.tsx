@@ -8,11 +8,9 @@ export const metadata: Metadata = {
 
 export default function Profile() {
   return (
-    <main className="flex flex-col flex-1 bg-black max-h-screen">
+    <main className="flex-col flex-1 bg-black">
       <Navbar />
-      <div className="flex-col">
-        <h1 className="text-center text-2xl font-bold">Profile</h1>
-      </div>
+      <h1 className="text-center text-2xl font-bold">Profile</h1>
     </main>
   )
 }
