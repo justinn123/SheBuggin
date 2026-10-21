@@ -27,7 +27,7 @@ export default function IncidentList() {
 
   return (
     <>
-      <input className="bg-white text-black" value={search} onChange={(event) => setSearch(event.target.value)}/>
+      <input className="bg-white text-black border-2 border-blue-500 focus:outline-hidden focus:border-blue-500 rounded-lg px-4 border-gray-900" placeholder="Search for Incident" value={search} onChange={(event) => setSearch(event.target.value)}/>
       <div className="grid gap-6 md:grid-cols-2 text-">
         {!error ? (displayedIncidents.map((incident) => (
           <IncidentCard key={incident.id} incident={incident}/>
