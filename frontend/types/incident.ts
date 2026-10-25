@@ -19,3 +19,11 @@ export interface IncidentCreate {
   environment: string;
   service: string;
 }
+
+export interface IncidentFilters {
+  environment?: string;
+  service?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}

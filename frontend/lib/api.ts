@@ -1,11 +1,15 @@
-import type { Incident, IncidentCreate } from '@/types/incident';
+import type { Incident, IncidentCreate, IncidentFilters } from '@/types/incident';
 
-export async function getIncidents(search: string = "", 
-  environment: string = "",
-  service: string = "",
-  limit: number = 10, 
-  offset: number = 0
+export async function getIncidents(
+  filters: IncidentFilters = {}
 ): Promise <Incident[]> {
+  const {
+    environment,
+    service,
+    search,
+    limit = 10,
+    offset = 0,
+  } = filters;
 
   const params = new URLSearchParams();
   params.set("limit", String(limit));

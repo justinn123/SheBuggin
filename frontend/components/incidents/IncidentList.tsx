@@ -13,7 +13,7 @@ export default function IncidentList() {
   useEffect(() => {
     async function fetchIncidents() {
       try {
-        const incidents = await getIncidents(search);
+        const incidents = await getIncidents({search});
         setDisplayedIncidents(incidents);
         setError(false);
       } catch {
