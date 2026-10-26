@@ -7,28 +7,46 @@ import IncidentCard from './IncidentCard';
 
 export default function IncidentList() {
   const [search, setSearch] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [displayedIncidents, setDisplayedIncidents] = useState<Incident[]>([]);
   const [error, setError] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [search]);
+
+  useEffect(() => {
+    let ignore = false;
     async function fetchIncidents() {
       setLoading(true);
       try {
-        const incidents = await getIncidents({ search });
-        setDisplayedIncidents(incidents);
-        setError(false);
+        const incidents = await getIncidents({ search: debouncedSearch });
+        if (!ignore) {
+          setDisplayedIncidents(incidents);
+          setError(false);
+        }
       } catch {
-        setDisplayedIncidents([]);
-        setError(true);
+        if (!ignore) {
+          setDisplayedIncidents([]);
+          setError(true);
+        }
       }
       finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     }
-
     fetchIncidents();
-  }, [search]);
+    return () => {
+      ignore = true;
+    };
+  }, [debouncedSearch]);
 
   return (
     <>
