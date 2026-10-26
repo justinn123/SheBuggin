@@ -33,6 +33,8 @@ export async function createIncident(incident: IncidentCreate): Promise<Incident
     },
     body: JSON.stringify(incident),
   });
+
+  if (!response.ok) throw new Error("Failed to fetch incidents");
   
   return response.json();
 }

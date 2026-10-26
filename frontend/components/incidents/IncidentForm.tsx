@@ -32,10 +32,12 @@ export default function IncidentForm() {
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    await createIncident(formData);
-
-    router.refresh();
+    try{
+      await createIncident(formData);
+      router.refresh();
+    } catch {
+      console.error("There was an error");
+    }
   }
 
   const inputClassName =
